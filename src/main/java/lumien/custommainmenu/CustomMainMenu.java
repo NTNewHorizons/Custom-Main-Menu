@@ -41,6 +41,7 @@ public class CustomMainMenu {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
+        lumien.custommainmenu.util.WebPSupport.init();
         this.configFolder = event.getModConfigurationDirectory();
         this.config = new Config();
         transparentTexture = new ResourceLocation("custommainmenu:textures/gui/transparent.png");

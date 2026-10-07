@@ -17,8 +17,13 @@ import org.lwjgl.opengl.GL11;
 import lumien.custommainmenu.CustomMainMenu;
 import lumien.custommainmenu.handler.LoadTextureURL;
 import lumien.custommainmenu.util.GlStateManager;
+import lumien.custommainmenu.util.WebPSupport;
 
 public class TextureURL implements ITexture {
+
+    static {
+        WebPSupport.init();
+    }
 
     URL url;
     int textureID = -1;

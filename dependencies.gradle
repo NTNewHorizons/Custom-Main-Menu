@@ -1,5 +1,5 @@
 // Add your dependencies here
 
 dependencies {
-
+    shadowCompile('com.twelvemonkeys.imageio:imageio-webp:3.12.0')
 }
