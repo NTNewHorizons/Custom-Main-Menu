@@ -170,6 +170,19 @@ public class GuiConfig {
             if (panoramaObject.has("synced")) {
                 this.panorama.synced = panoramaObject.get("synced").getAsBoolean();
             }
+            if (panoramaObject.has("fadeTo")) {
+                JsonObject fadeObject = panoramaObject.get("fadeTo").getAsJsonObject();
+                this.panorama.setFadeTo(this.getStringPlease(fadeObject.get("images")));
+                if (fadeObject.has("delay")) {
+                    this.panorama.fadeDelay = fadeObject.get("delay").getAsInt();
+                }
+                if (fadeObject.has("duration")) {
+                    this.panorama.fadeDuration = fadeObject.get("duration").getAsInt();
+                }
+                if (fadeObject.has("flash")) {
+                    this.panorama.flash = fadeObject.get("flash").getAsFloat();
+                }
+            }
         }
         if ((backgroundObject = (JsonObject) other.get("background")) != null) {
             this.background = new Background(
@@ -207,6 +220,13 @@ public class GuiConfig {
                 }
             }
         }
+    }
+
+    public void restart() {
+        for (Image image : this.customImages) {
+            if (image.ichBinEineSlideshow) image.slideShow.restart();
+        }
+        if (this.panorama != null) this.panorama.restart();
     }
 
     private void loadImages(JsonObject jsonObject) {
@@ -325,6 +345,9 @@ public class GuiConfig {
             }
             if (slideShowObject.has("shuffle") && slideShowObject.get("shuffle").getAsBoolean()) {
                 slideShow.shuffle();
+            }
+            if (slideShowObject.has("loop")) {
+                slideShow.loop = slideShowObject.get("loop").getAsBoolean();
             }
             image.slideShow = slideShow;
         } else {

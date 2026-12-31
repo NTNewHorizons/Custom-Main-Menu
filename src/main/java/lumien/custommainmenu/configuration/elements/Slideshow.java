@@ -14,6 +14,7 @@ public class Slideshow extends Element {
     private int counter;
     public int fadeDuration;
     private boolean fading = false;
+    public boolean loop = true;
 
     public Slideshow(GuiConfig parent, String[] images) {
         super(parent);
@@ -33,7 +34,17 @@ public class Slideshow extends Element {
 
     public void update() {
         ++this.counter;
-        this.fading = this.counter % (this.displayDuration + this.fadeDuration) > this.displayDuration;
+        this.fading = !this.finished()
+                && this.counter % (this.displayDuration + this.fadeDuration) > this.displayDuration;
+    }
+
+    public void restart() {
+        this.counter = 0;
+        this.fading = false;
+    }
+
+    private boolean finished() {
+        return !this.loop && this.counter / (this.displayDuration + this.fadeDuration) >= this.ressources.length - 1;
     }
 
     public boolean fading() {
@@ -74,6 +85,7 @@ public class Slideshow extends Element {
     }
 
     public ITexture getCurrentResource1() {
+        if (this.finished()) return this.ressources[this.ressources.length - 1];
         int index = this.counter / (this.displayDuration + this.fadeDuration) % this.ressources.length;
         return this.ressources[index];
     }

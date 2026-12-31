@@ -130,6 +130,10 @@
           "type": "boolean",
           "description": "Whether the order of the images should be shuffled each time Minecraft runs."
         },
+        "loop": {
+          "type": "boolean",
+          "description": "Only for images. If set to false, the slideshow stops at the last image. It starts over when the menu is opened with an 'openGui' action."
+        },
         "synced": {
           "type": "boolean",
           "description": "Synced is a property for slideshows, panoramas and splash texts on the current menu.\n\nIf it is set to true, instead of creating a new slideshow/panorama/splash text instance each time, the current menu will use the same one as the main menu. Therefore the panorama and/or the slideshow will continue to run where they left off when switching GUIs, and the splash text will stay the same.\n\nNotice that this property should only be set on the GUIs you want synced to the main menu, not on the main menu itself. Also if the main menu doesn't have a slideshow/panorama/splash text but you set it to sync in another menu, your game will probably crash.\n\nNotice that synced only works on a background slideshow, it will have no effect on an image that is a slideshow."
@@ -507,7 +511,30 @@
         },
         "blur": {
           "type": "boolean",
-          "description": "Whether the panorama should be blurred."
+          "description": "Whether the panorama should be blurred. Without the blur it is drawn at full resolution."
+        },
+        "fadeTo": {
+          "type": "object",
+          "description": "Fades to a second panorama once. It starts over when the menu is opened with an 'openGui' action.",
+          "required": ["images"],
+          "properties": {
+            "images": {
+              "type": "string",
+              "description": "Same as 'images' of the panorama, with '%c' for the index."
+            },
+            "delay": {
+              "type": "integer",
+              "description": "Ticks before the fade starts."
+            },
+            "duration": {
+              "type": "integer",
+              "description": "Duration of the fade in ticks."
+            },
+            "flash": {
+              "type": "number",
+              "description": "Opacity (0-1) of a white flash in the middle of the fade."
+            }
+          }
         },
         "gradient": {
           "type": "boolean",

@@ -39,7 +39,9 @@ public class ActionOpenGUI implements IAction {
         GuiScreen gui = null;
         if (this.guiName.startsWith("custom.")) {
             String customName = this.guiName.substring(7);
-            gui = CustomMainMenu.INSTANCE.config.getGUI(customName);
+            GuiCustom custom = CustomMainMenu.INSTANCE.config.getGUI(customName);
+            custom.guiConfig.restart();
+            gui = custom;
         } else if (this.guiName.equalsIgnoreCase("mods")) {
             gui = new GuiModList(menu);
         } else if (this.guiName.equalsIgnoreCase("singleplayer")) {

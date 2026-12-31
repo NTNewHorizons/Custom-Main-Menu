@@ -25,6 +25,7 @@ import net.minecraftforge.common.MinecraftForge;
 
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL12;
 import org.lwjgl.util.glu.Project;
 
 import cpw.mods.fml.relauncher.Side;
@@ -99,6 +100,12 @@ public class GuiCustom extends GuiScreen implements GuiYesNoCallback {
                 this.loadSplashTexts();
             }
             this.loadedSplashText = true;
+        }
+        if (this.guiConfig.name.equals("mainmenu")) {
+            CustomMainMenu.INSTANCE.config.preloadFades();
+        }
+        if (this.guiConfig.panorama != null && this.guiConfig.panorama.synced) {
+            this.panoramaTimer = CustomMainMenu.INSTANCE.config.getGUI("mainmenu").panoramaTimer;
         }
         this.fontRenderer = Minecraft.getMinecraft().fontRenderer;
         this.textLabels = new ArrayList<>();
@@ -184,7 +191,17 @@ public class GuiCustom extends GuiScreen implements GuiYesNoCallback {
         if (panorama != null) {
             this.titlePanoramaPaths = panorama.locations;
             GlStateManager.disableAlpha();
-            this.renderSkybox(mouseX, mouseY, partialTicks);
+            if (panorama.blur) {
+                this.renderSkybox(mouseX, mouseY, partialTicks);
+            } else {
+                this.renderSharpPanorama(panorama.locations, 1.0f, partialTicks);
+            }
+            float fade = panorama.getFade(partialTicks);
+            if (fade > 0.0f) {
+                this.renderSharpPanorama(panorama.fadeLocations, fade, partialTicks);
+                int flash = (int) (panorama.getFlash(partialTicks) * 255.0f);
+                if (flash > 0) drawRect(0, 0, this.width, this.height, flash << 24 | 0xFFFFFF);
+            }
             GlStateManager.enableAlpha();
             if (panorama.gradient) {
                 this.drawGradientRect(0, 0, this.width, this.height, -2130706433, 16777215);
@@ -392,6 +409,61 @@ public class GuiCustom extends GuiScreen implements GuiYesNoCallback {
         worldrenderer.draw();
     }
 
+    private void renderSharpPanorama(ITexture[] textures, float alpha, float partialTicks) {
+        float aspect = (float) this.width / (float) this.height;
+        double halfHeight = Math.tan(Math.toRadians(60.0)) * 0.9375 / Math.max(1.0f, aspect);
+        float time = this.panoramaTimer + (this.guiConfig.panorama.animate ? partialTicks : 0.0f);
+        GlStateManager.matrixMode(GL11.GL_PROJECTION);
+        GlStateManager.pushMatrix();
+        GlStateManager.loadIdentity();
+        Project.gluPerspective((float) Math.toDegrees(2.0 * Math.atan(halfHeight)), aspect, 0.05f, 10.0f);
+        GlStateManager.matrixMode(GL11.GL_MODELVIEW);
+        GlStateManager.pushMatrix();
+        GlStateManager.loadIdentity();
+        GlStateManager.rotate(180.0f, 1.0f, 0.0f, 0.0f);
+        GlStateManager.rotate(MathHelper.sin(time / 400.0f) * 25.0f + 20.0f, 1.0f, 0.0f, 0.0f);
+        GlStateManager.rotate(-time * 0.1f, 0.0f, 1.0f, 0.0f);
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.disableAlpha();
+        GlStateManager.disableCull();
+        GlStateManager.disableDepth();
+        GlStateManager.depthMask(false);
+        GlStateManager.color(1.0f, 1.0f, 1.0f, alpha);
+        for (int side = 0; side < 6; ++side) {
+            GlStateManager.pushMatrix();
+            if (side < 4) {
+                GlStateManager.rotate(side * 90.0f, 0.0f, 1.0f, 0.0f);
+            } else {
+                GlStateManager.rotate(side == 4 ? 90.0f : -90.0f, 1.0f, 0.0f, 0.0f);
+            }
+            textures[side].bind();
+            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
+            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
+            GL11.glBegin(GL11.GL_QUADS);
+            GL11.glTexCoord2f(0.0f, 0.0f);
+            GL11.glVertex3f(-1.0f, -1.0f, 1.0f);
+            GL11.glTexCoord2f(1.0f, 0.0f);
+            GL11.glVertex3f(1.0f, -1.0f, 1.0f);
+            GL11.glTexCoord2f(1.0f, 1.0f);
+            GL11.glVertex3f(1.0f, 1.0f, 1.0f);
+            GL11.glTexCoord2f(0.0f, 1.0f);
+            GL11.glVertex3f(-1.0f, 1.0f, 1.0f);
+            GL11.glEnd();
+            GlStateManager.popMatrix();
+        }
+        GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
+        GlStateManager.matrixMode(GL11.GL_PROJECTION);
+        GlStateManager.popMatrix();
+        GlStateManager.matrixMode(GL11.GL_MODELVIEW);
+        GlStateManager.popMatrix();
+        GlStateManager.depthMask(true);
+        GlStateManager.enableCull();
+        GlStateManager.enableDepth();
+    }
+
     private void drawPanorama(int p_73970_1_, int p_73970_2_, float p_73970_3_) {
         Tessellator worldrenderer = Tessellator.instance;
         GlStateManager.matrixMode(5889);
@@ -474,6 +546,7 @@ public class GuiCustom extends GuiScreen implements GuiYesNoCallback {
             i.slideShow.update();
         }
         if (this.guiConfig.panorama != null) {
+            this.guiConfig.panorama.update();
             if (this.guiConfig.panorama.synced) {
                 GuiCustom mainMenu = CustomMainMenu.INSTANCE.config.getGUI("mainmenu");
                 this.panoramaTimer = mainMenu.panoramaTimer;

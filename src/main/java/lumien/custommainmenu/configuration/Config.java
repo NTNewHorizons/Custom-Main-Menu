@@ -3,6 +3,7 @@ package lumien.custommainmenu.configuration;
 import java.util.HashMap;
 
 import lumien.custommainmenu.gui.GuiCustom;
+import lumien.custommainmenu.lib.textures.ITexture;
 
 public class Config {
 
@@ -21,6 +22,15 @@ public class Config {
             entry.normal = gc;
         } else if (scale == 3) {
             entry.large = gc;
+        }
+    }
+
+    // loading these during the fade makes it stutter
+    public void preloadFades() {
+        for (GuiEntry entry : this.guis.values()) {
+            GuiCustom gui = entry.getCurrentGUI();
+            if (gui == null || gui.guiConfig.panorama == null || gui.guiConfig.panorama.fadeLocations == null) continue;
+            for (ITexture texture : gui.guiConfig.panorama.fadeLocations) texture.bind();
         }
     }
 
